@@ -29,7 +29,7 @@
 #include <stdint.h>
 #include <sys/types.h>
 
-#include <falso_jni/jni.h>
+#include <FalsoJNI/jni.h>
 
 #include "AAssetManager.h"
 #include "AInput.h"

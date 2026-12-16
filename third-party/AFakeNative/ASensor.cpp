@@ -1,15 +1,15 @@
+#include <cerrno>
 #include <cstdio>
 #include <pthread.h>
 #include <cstring>
 #include <map>
+#include <unistd.h>
 #include <vector>
 #include <algorithm>
 
 #include "ASensor.h"
 #include "AFakeNative_Utils.h"
-#include "AFakeNative/utils/sensors.h"
-#include "PseudoEpoll.h"
-#include "AFakeNative/polling/pseudo_eventfd.h"
+#include "sys/eventfd.h"
 
 static ASensorManager * g_ASensorManager = nullptr;
 static ASensorEventQueue * g_ASensorEventQueue = nullptr;
@@ -185,10 +185,10 @@ ASensor const* ASensorManager_getDefaultSensor(ASensorManager* manager, int type
     if (!manager) return nullptr;
     auto * mgr = (sensorManager *) manager;
 
-    if (!mgr->sensors->contains(type)) {
-        ALOGE("ASensorManager does not support sensor %s (%i)", asensor_type_str(type), type);
-        return nullptr;
-    }
+    //if (!mgr->sensors->contains(type)) {
+    //    ALOGE("ASensorManager does not support sensor %s (%i)", asensor_type_str(type), type);
+    //    return nullptr;
+    //}
 
     return (ASensor const *) mgr->sensors->at(type);
 }
@@ -199,7 +199,7 @@ ASensorEventQueue* ASensorManager_createEventQueue(ASensorManager* manager,
 
     if (!g_ASensorEventQueue) {
         sensorEventQueue seq;
-        seq.mDispatchFd = pseudo_eventfd(0, PSEUDO_EFD_NONBLOCK | PSEUDO_EFD_SEMAPHORE);
+        seq.mDispatchFd = eventfd(0, EFD_NONBLOCK | EFD_SEMAPHORE);
         seq.mAppLoopers = new std::vector<ALooper *>;
         seq.mPendingEvents = new std::vector<ASensorEvent>;
         seq.mSensors = new std::vector<ASensor *>;
@@ -213,7 +213,7 @@ ASensorEventQueue* ASensorManager_createEventQueue(ASensorManager* manager,
         g_ASensorEventQueue = (ASensorEventQueue *) malloc(sizeof(sensorEventQueue));
         memcpy(g_ASensorEventQueue, &seq, sizeof(sensorEventQueue));
 
-        sensors_init(g_ASensorEventQueue);
+        //sensors_init(g_ASensorEventQueue);
     }
 
     auto * q = (sensorEventQueue *) g_ASensorEventQueue;
@@ -285,7 +285,7 @@ ssize_t ASensorEventQueue_getEvents(ASensorEventQueue* queue, ASensorEvent* even
         uint64_t byteread;
         ssize_t nRead;
         do {
-            nRead = pseudo_read(q->mDispatchFd, &byteread, sizeof(byteread));
+            nRead = read(q->mDispatchFd, &byteread, sizeof(byteread));
             if (nRead < 0 && errno != EAGAIN) {
                 ALOGW("Failed to read from native dispatch pipe: %s", strerror(errno));
             }
@@ -305,7 +305,7 @@ void ASensorEventQueue_enqueueEvent(ASensorEventQueue * queue, ASensorEvent * ev
     q->mPendingEvents->push_back(*event);
     if (q->mPendingEvents->size() == 1) {
         uint64_t payload = 1;
-        int res = TEMP_FAILURE_RETRY(pseudo_write(q->mDispatchFd, &payload, sizeof(payload)));
+        int res = TEMP_FAILURE_RETRY(write(q->mDispatchFd, &payload, sizeof(payload)));
         if (res < 0 && errno != EAGAIN) {
             ALOGW("Failed writing to dispatch fd: %s", strerror(errno));
         }

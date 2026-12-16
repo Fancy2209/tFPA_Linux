@@ -16,6 +16,7 @@
 
 #include "FalsoJNI_ImplBridge.h"
 
+#include <stdio.h>
 #include <string.h>
 #include <malloc.h>
 #include <pthread.h>
@@ -368,11 +369,11 @@ jboolean jstr_utf8_to_utf16(JavaString * jstr) {
     return JNI_TRUE;
 }
 
-va_list _AtoV(int dummy, ...) {
+va_list* _AtoV(int dummy, ...) {
     va_list args1;
     va_start(args1, dummy);
-    va_list args2;
-    va_copy(args2, args1);
+    va_list* args2 = malloc(sizeof(va_list));
+    va_copy(*args2, args1);
     va_end(args1);
     return args2;
 }

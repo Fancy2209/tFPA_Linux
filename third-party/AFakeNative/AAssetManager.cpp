@@ -5,7 +5,6 @@
 #include <malloc.h>
 #include <cstring>
 #include <cstdio>
-#include <libc_bridge/libc_bridge.h>
 #include <string>
 
 typedef struct assetManager {
@@ -34,7 +33,7 @@ AAssetManager * AAssetManager_create() {
 }
 
 AAsset* AAssetManager_open(AAssetManager* mgr, const char* filename, int mode) {
-    std::string realp = std::string(DATA_PATH) + std::string("assets/") + std::string(filename);
+    std::string realp = std::string("./") + std::string("assets/") + std::string(filename);
 
     auto * a = (aAsset *) malloc(sizeof(aAsset));
     a->filename = (char *) malloc(realp.length() + 1);
@@ -43,7 +42,7 @@ AAsset* AAssetManager_open(AAssetManager* mgr, const char* filename, int mode) {
 #ifdef USE_SCELIBC_IO
     a->f = sceLibcBridge_fopen((const char *)a->filename, "r");
 #else
-    a->f = fopen((cost char *)a->filename, "r");
+    a->f = fopen((const char *)a->filename, "r");
 #endif
 
     if (!a->f) {

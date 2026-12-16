@@ -1,12 +1,14 @@
 #include "AInput.h"
-#include "PseudoEpoll.h"
+#include <errno.h>
+#include <stdlib.h>
+#include <sys/epoll.h>
 #include "AFakeNative_Utils.h"
-#include "AFakeNative/utils/controls.h"
-#include "AFakeNative/polling/pseudo_eventfd.h"
+#include <sys/eventfd.h>
+#include <unistd.h>
 
 #include <vector>
 #include <pthread.h>
-#include <cstring>
+#include <string.h>
 
 static AInputQueue * g_AInputQueue = nullptr;
 
@@ -27,7 +29,7 @@ AInputQueue * AInputQueue_create() {
     if (g_AInputQueue) return g_AInputQueue;
 
     auto * iq = new inputQueue();
-    iq->mDispatchFd = pseudo_eventfd(0, PSEUDO_EFD_NONBLOCK | PSEUDO_EFD_SEMAPHORE);
+    iq->mDispatchFd = eventfd(0, EFD_NONBLOCK | EFD_SEMAPHORE);
 
     if (iq->mDispatchFd < 0) {
         ALOGE("eventfd creation for AInputQueue failed: %s\n", strerror(errno));
@@ -38,7 +40,7 @@ AInputQueue * AInputQueue_create() {
     pthread_mutex_init(&iq->mLock, nullptr);
     g_AInputQueue = reinterpret_cast<AInputQueue *>(iq);
 
-    controls_init(g_AInputQueue);
+    //controls_init(g_AInputQueue);
 
     return g_AInputQueue;
 }
@@ -101,7 +103,7 @@ int32_t AInputQueue_getEvent(AInputQueue* queue, AInputEvent** outEvent) {
         uint64_t byteread;
         ssize_t nRead;
         do {
-            nRead = pseudo_read(q->mDispatchFd, &byteread, sizeof(byteread));
+            nRead = read(q->mDispatchFd, &byteread, sizeof(byteread));
             if (nRead < 0 && errno != EAGAIN) {
                 ALOGW("Failed to read from native dispatch pipe: %s", strerror(errno));
             }
@@ -130,7 +132,7 @@ void AInputQueue_enqueueEvent(AInputQueue* queue, AInputEvent* event) {
     q->mPendingEvents.push_back(event);
     if (q->mPendingEvents.size() == 1) {
         uint64_t payload = 1;
-        int res = TEMP_FAILURE_RETRY(pseudo_write(q->mDispatchFd, &payload, sizeof(payload)));
+        int res = TEMP_FAILURE_RETRY(write(q->mDispatchFd, &payload, sizeof(payload)));
         if (res < 0 && errno != EAGAIN) {
             ALOGW("Failed writing to dispatch fd: %s", strerror(errno));
         }

@@ -1,7 +1,7 @@
 #include <cstdlib>
 #include "ANativeActivity.h"
 
-#include <falso_jni/FalsoJNI.h>
+#include <FalsoJNI/FalsoJNI.h>
 
 ANativeActivity * ANativeActivity_create() {
     auto * ret = (ANativeActivity *) malloc(sizeof(ANativeActivity));
@@ -9,8 +9,8 @@ ANativeActivity * ANativeActivity_create() {
     ret->env = &jni;
     ret->vm = &jvm;
     ret->clazz = (jclass) 0x42424242;
-    ret->internalDataPath = DATA_PATH"assets/";
-    ret->externalDataPath = DATA_PATH"assets/";
+    ret->internalDataPath = "./assets/";
+    ret->externalDataPath = "./assets/";
     ret->sdkVersion = 14;
     ret->instance = nullptr;
 
