@@ -18,6 +18,7 @@
 
 #include "sles_allinclusive.h"
 
+#include <SDL3/SDL.h>
 
 /** \brief Called by SDL to fill the next audio output buffer */
 
@@ -39,27 +40,44 @@ static void SDLCALL SDL_callback(void *context, Uint8 *stream, int len)
     }
 }
 
+    void SDLCALL MyNewAudioCallback(void *userdata, SDL_AudioStream *stream, int additional_amount, int total_amount)
+    {
+        /* Calculate a little more audio here, maybe using `userdata`, write it to `stream`
+         *
+         * If you want to use the original callback, you could do something like this:
+         */
+        if (additional_amount > 0) {
+            Uint8 *data = SDL_stack_alloc(Uint8, additional_amount);
+            if (data) {
+                SDL_callback(userdata, data, additional_amount);
+                SDL_PutAudioStreamData(stream, data, additional_amount);
+                SDL_stack_free(data);
+            }
+        }
+    }
 
 /** \brief Called during slCreateEngine to initialize SDL */
-
+SDL_AudioStream *stream;
 void SDL_open(IEngine *thisEngine)
 {
     SDL_AudioSpec fmt;
     fmt.freq = &_opensles_user_freq!=NULL?_opensles_user_freq:44100;
-    fmt.format = AUDIO_S16;
+    fmt.format = SDL_AUDIO_S16;
     fmt.channels = STEREO_CHANNELS;
-#ifdef _WIN32 // FIXME Either a bug or a serious misunderstanding
-    fmt.samples = SndFile_BUFSIZE;
-#else
-    fmt.samples = SndFile_BUFSIZE / sizeof(short);
-#endif
-    fmt.callback = SDL_callback;
-    fmt.userdata = (void *) thisEngine;
+//#ifdef _WIN32 // FIXME Either a bug or a serious misunderstanding
+//    fmt.samples = SndFile_BUFSIZE;
+//#else
+//    fmt.samples = SndFile_BUFSIZE / sizeof(short);
+//#endif
+    //fmt.callback = SDL_callback;
+    //fmt.userdata = (void *) thisEngine;
 
-    if (SDL_OpenAudio(&fmt, NULL) < 0) {
+    stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &fmt, MyNewAudioCallback, (void *) thisEngine);
+    if (!stream) {
         SL_LOGE("Unable to open audio: %s", SDL_GetError());
         exit(EXIT_FAILURE);
     }
+    SDL_ResumeAudioDevice(SDL_GetAudioStreamDevice(stream));
 }
 
 
@@ -67,5 +85,6 @@ void SDL_open(IEngine *thisEngine)
 
 void SDL_close(void)
 {
-    SDL_CloseAudio();
+    SDL_PauseAudioDevice(SDL_GetAudioStreamDevice(stream));
+    SDL_DestroyAudioStream(stream);
 }

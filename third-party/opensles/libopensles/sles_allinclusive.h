@@ -25,6 +25,8 @@
 #include <assert.h> // debugging
 #include <pthread.h>
 #include <unistd.h> // usleep
+#include <stdint.h>
+#include <stdbool.h>
 #include <errno.h>
 
 #ifndef __cplusplus
