@@ -30,7 +30,6 @@
 #include <wctype.h>
 
 #include "config.h"
-#include "gamedata_mapping.h"
 #include "so_util.h"
 #include "util.h"
 
@@ -236,40 +235,6 @@ void glGetShaderInfoLogHook(GLuint shader, GLsizei maxLength, GLsizei *length,
   debugPrintf("shader info log:\n%s\n", infoLog);
 }
 
-void glCompressedTexImage2DHook(GLenum target, GLint level, GLenum format,
-                                GLsizei width, GLsizei height, GLint border,
-                                GLsizei imageSize, const void *data) {
-  // don't upload mips
-  if (level == 0)
-    glCompressedTexImage2D(target, level, format, width, height, border,
-                           imageSize, data);
-}
-
-void glTexParameteriHook(GLenum target, GLenum param, GLint val) {
-  // force trilinear filtering instead of bilinear+nearest mipmap
-  if (val == GL_LINEAR_MIPMAP_NEAREST)
-    val = GL_LINEAR_MIPMAP_LINEAR;
-  glTexParameteri(target, param, val);
-}
-
-// File I/O wrappers with debug logging
-FILE *fopen_wrapper(const char *filename, const char *mode) {
-
-  // in order to support case sensitivity on case insensitive filesystems,
-  // we need to map filenames game requests to their actual paths on the disk
-  const char *mapped = gamedata_mapping_get(filename);
-  if (mapped) {
-    filename = mapped;
-  }
-  FILE *file = fopen(filename, mode);
-  if (config.debug_gamedata_mapping) {
-    if (!file) {
-      debugPrintf("Failed to open file: %s\n", filename);
-    }
-  }
-  return file;
-}
-
 // import table
 
 DynLibFunction dynlib_functions[] = {
@@ -380,7 +345,7 @@ DynLibFunction dynlib_functions[] = {
     {"abort", (uintptr_t)&abort},
     {"exit", (uintptr_t)&exit},
 
-    {"fopen", (uintptr_t)&fopen_wrapper},
+    {"fopen", (uintptr_t)&fopen},
     {"fclose", (uintptr_t)&fclose},
     {"fdopen", (uintptr_t)&fdopen},
     {"fflush", (uintptr_t)&fflush},
@@ -555,14 +520,4 @@ size_t dynlib_numfunctions =
 void update_imports(void) {
   // Initialize ctype for glibc compatibility
   __ctype_ = (char *)__ctype_b_loc();
-
-  // only use the hooks if the relevant config options are enabled to avoid
-  // possible overhead
-  if (config.disable_mipmaps)
-    so_find_import(dynlib_functions, dynlib_numfunctions,
-                   "glCompressedTexImage2D")
-        ->func = (uintptr_t)glCompressedTexImage2DHook;
-  if (config.trilinear_filter)
-    so_find_import(dynlib_functions, dynlib_numfunctions, "glTexParameteri")
-        ->func = (uintptr_t)glTexParameteriHook;
 }

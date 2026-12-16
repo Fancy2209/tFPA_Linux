@@ -10,6 +10,7 @@
 #ifndef __SO_UTIL_H__
 #define __SO_UTIL_H__
 
+#include <stddef.h>
 #include <stdint.h>
 
 #define ALIGN_MEM(x, align) (((x) + ((align) - 1)) & ~((align) - 1))

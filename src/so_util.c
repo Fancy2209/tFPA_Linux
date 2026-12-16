@@ -12,19 +12,20 @@
 #include <errno.h>
 #include <malloc.h>
 #include <stdio.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <unistd.h>
 
-#include "config.h"
+//#include "config.h"
 #include "error.h"
 #include "so_util.h"
 #include "util.h"
 
 // ELF constants in case they're not defined
-#ifndef EM_AARCH64
-#define EM_AARCH64 183
+#ifndef EM_X86_64
+#define EM_X86_64	62	/* AMD x86-64 architecture */
 #endif
 #include "elf.h"
 
@@ -212,7 +213,7 @@ int so_load(const char *filename, void *base, size_t max_size) {
               elf_hdr->e_ident[EI_CLASS]);
   debugPrintf("so_load: ELF data: %d (expected 1 for little-endian)\n",
               elf_hdr->e_ident[EI_DATA]);
-  debugPrintf("so_load: ELF machine: %d (expected 183 for AArch64)\n",
+  debugPrintf("so_load: ELF machine: %d (expected 62 for x86_64)\n",
               elf_hdr->e_machine);
   debugPrintf("so_load: ELF type: %d (expected 3 for shared object)\n",
               elf_hdr->e_type);
@@ -224,8 +225,8 @@ int so_load(const char *filename, void *base, size_t max_size) {
     goto err_free_so;
   }
 
-  if (elf_hdr->e_machine != EM_AARCH64) {
-    debugPrintf("so_load: Not an AArch64 ELF file (machine=%d)\n",
+  if (elf_hdr->e_machine != EM_X86_64) {
+    debugPrintf("so_load: Not an x86_64 ELF file (machine=%d)\n",
                 elf_hdr->e_machine);
     res = -1;
     goto err_free_so;
@@ -390,20 +391,20 @@ int so_relocate(void) {
 
         int type = ELF64_R_TYPE(rels[j].r_info);
         switch (type) {
-        case R_AARCH64_ABS64:
-          // FIXME: = or += ?
-          *ptr = (uintptr_t)text_virtbase + sym->st_value + rels[j].r_addend;
-          break;
-
-        case R_AARCH64_RELATIVE:
+        case R_X86_64_RELATIVE:
           // sometimes the value of r_addend is also at *ptr
           *ptr = (uintptr_t)text_virtbase + rels[j].r_addend;
           break;
-
-        case R_AARCH64_GLOB_DAT:
-        case R_AARCH64_JUMP_SLOT: {
+        
+        case R_X86_64_64: {
           if (sym->st_shndx != SHN_UNDEF)
             *ptr = (uintptr_t)text_virtbase + sym->st_value + rels[j].r_addend;
+          break;
+        }
+        case R_X86_64_GLOB_DAT:
+        case R_X86_64_JUMP_SLOT: {
+          if (sym->st_shndx != SHN_UNDEF)
+            *ptr = (uintptr_t)text_virtbase + sym->st_value;
           break;
         }
 
@@ -432,19 +433,24 @@ int so_resolve(DynLibFunction *funcs, int num_funcs,
 
         int type = ELF64_R_TYPE(rels[j].r_info);
         switch (type) {
-        case R_AARCH64_GLOB_DAT:
-        case R_AARCH64_JUMP_SLOT: {
+        case R_X86_64_GLOB_DAT:
+        case R_X86_64_JUMP_SLOT: {
           if (sym->st_shndx == SHN_UNDEF) {
             // make it crash for debugging
             if (taint_missing_imports)
               *ptr = rels[j].r_offset;
 
             char *name = dynstrtab + sym->st_name;
+            bool found = false;
             for (int k = 0; k < num_funcs; k++) {
               if (strcmp(name, funcs[k].symbol) == 0) {
                 *ptr = funcs[k].func;
+                found = true;
                 break;
               }
+            }
+            if(!found) {
+                debugPrintf("Missing Import: %s\n", name);
             }
           }
 
