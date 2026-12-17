@@ -226,7 +226,7 @@ PTHR_INLINE int _mutex_t_static_init(pthread_mutex_t_bionic * mutex, const pthre
     if (ret == 0) {
         rememberObject(mutex);
     } else {
-        fprintf(stderr, "mutex initialization for %p has failed\n", mutex);
+        debugPrintf("mutex initialization for %p has failed\n", mutex);
     }
 
     return ret;
@@ -250,7 +250,7 @@ PTHR_INLINE int _cond_t_static_init(pthread_cond_t_bionic * cond, const pthread_
     if (ret == 0) {
         rememberObject(cond);
     } else {
-        fprintf(stderr, "cond initialization for %p has failed\n", cond);
+        debugPrintf("cond initialization for %p has failed\n", cond);
     }
 
     return ret;
@@ -486,7 +486,7 @@ int pthread_setname_np_soloader(pthread_t thread, const char* thread_name) {
         return ERANGE;
     }
 
-    printf("PTHREAD: pthread_setname_np with name %s for thread:0x%lx\n", thread_name, pthread_self());
+    debugPrintf("PTHREAD: pthread_setname_np with name %s for thread:0x%lx\n", thread_name, pthread_self());
     return 0;
 }
 
@@ -600,11 +600,11 @@ int AMotionEvent_getFlags() {
 	return 0;
 }
 int AMotionEvent_getHistoricalX() {
-	printf("unimpl: AMotionEvent_getHistoricalX");
+	debugPrintf("unimpl: AMotionEvent_getHistoricalX");
 	return 0;
 }
 int AMotionEvent_getHistoricalY() {
-	printf("unimpl: AMotionEvent_getHistoricalY");
+	debugPrintf("unimpl: AMotionEvent_getHistoricalY");
 	return 0;
 }
 int AMotionEvent_getHistorySize() {
@@ -682,13 +682,13 @@ void sincosf_soloader(float x, float *sin_out, float *cos_out) {
 extern SDL_Window* sdl_window;
 extern SDL_GLContext sdl_glcontext;
 EGLBoolean eglInitialize_soloader(EGLDisplay dpy, EGLint *major, EGLint *minor) {
-    printf("eglInitialize_soloader(0x%lx) THREAD 0x%lX\n", (uintptr_t)dpy, SDL_GetCurrentThreadID());
+    debugPrintf("eglInitialize_soloader(0x%lx) THREAD 0x%lX\n", (uintptr_t)dpy, SDL_GetCurrentThreadID());
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 1);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
 
     if(!SDL_GL_MakeCurrent(sdl_window, sdl_glcontext)) {
-            fprintf(stderr, "SDL_GL_MakeCurrent FAILED %s!!\n", SDL_GetError());
+            debugPrintf("SDL_GL_MakeCurrent FAILED %s!!\n", SDL_GetError());
             abort();
     }
 
@@ -719,7 +719,7 @@ EGLBoolean eglQueryContext_soloader(EGLDisplay dpy, EGLContext ctx, EGLint attri
             *value = EGL_BACK_BUFFER;
             break;
         default:
-            fprintf(stderr, "eglQueryContext_soloader / EGL_BAD_ATTRIBUTE: 0x%x\n", attribute);
+            debugPrintf("eglQueryContext_soloader / EGL_BAD_ATTRIBUTE: 0x%x\n", attribute);
             ret = EGL_FALSE;
             break;
     }
@@ -727,11 +727,28 @@ EGLBoolean eglQueryContext_soloader(EGLDisplay dpy, EGLContext ctx, EGLint attri
     return ret;
 }
 
+float GetDisplayDPI(void)
+{
+    SDL_DisplayID displayID = SDL_GetDisplayForWindow(sdl_window);
+    const SDL_DisplayMode *dp = SDL_GetDesktopDisplayMode(displayID);
+    float pixel_density = dp ? dp->pixel_density : 1.0f;
+    float content_scale = SDL_GetDisplayContentScale(displayID);
+
+    if (content_scale == 0.0f) {
+        content_scale = 1.0f;
+    }
+
+#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
+    return pixel_density * content_scale * 160.0f;
+#else
+    return pixel_density * content_scale * 96.0f;
+#endif
+}
 
 EGLBoolean eglQuerySurface_soloader(EGLDisplay dpy, EGLSurface eglSurface,
                            EGLint attribute, EGLint *value) {
                             int w, h;
-    SDL_GetWindowSize(sdl_window, &w, &h);
+    SDL_GetWindowSizeInPixels(sdl_window, &w, &h);
     EGLBoolean ret = EGL_TRUE;
     switch (attribute) {
         case EGL_CONFIG_ID:
@@ -765,11 +782,11 @@ EGLBoolean eglQuerySurface_soloader(EGLDisplay dpy, EGLSurface eglSurface,
             break;
         case EGL_HORIZONTAL_RESOLUTION:
         case EGL_VERTICAL_RESOLUTION:
-            *value = 220 * EGL_DISPLAY_SCALING; // VITA DPI is 220
+            *value = GetDisplayDPI() * EGL_DISPLAY_SCALING; 
             break;
         case EGL_PIXEL_ASPECT_RATIO:
             // Please don't ask why * EGL_DISPLAY_SCALING, the document says it
-            *value = 960 / 544 * EGL_DISPLAY_SCALING;
+            *value = w / h * EGL_DISPLAY_SCALING;
             break;
         case EGL_RENDER_BUFFER:
             *value = EGL_BACK_BUFFER;
@@ -786,7 +803,7 @@ EGLBoolean eglQuerySurface_soloader(EGLDisplay dpy, EGLSurface eglSurface,
             *value = EGL_FALSE;
             break;
         default:
-            fprintf(stderr, "eglQuerySurface_soloader / EGL_BAD_ATTRIBUTE: 0x%x\n", attribute);
+            debugPrintf("eglQuerySurface_soloader / EGL_BAD_ATTRIBUTE: 0x%x\n", attribute);
             ret = EGL_FALSE;
             break;
     }
@@ -927,7 +944,7 @@ EGLBoolean eglGetConfigAttrib_soloader(EGLDisplay display, EGLConfig config,
             break;
         }
         default:
-            fprintf(stderr, "eglGetConfigAttrib_soloader / EGL_BAD_ATTRIBUTE: 0x%x\n", attribute);
+            debugPrintf("eglGetConfigAttrib_soloader / EGL_BAD_ATTRIBUTE: 0x%x\n", attribute);
             return EGL_FALSE;
     }
     return EGL_TRUE;
@@ -1013,7 +1030,7 @@ char const * eglQueryString_soloader(EGLDisplay display, EGLint name) {
 EGLBoolean eglGetConfigs_soloader(EGLDisplay display, EGLConfig * configs,
                          EGLint config_size, EGLint * num_config) {
     if (!num_config) {
-        fprintf(stderr, "eglGetConfigs_soloader / EGL_BAD_PARAMETER\n");
+        debugPrintf("eglGetConfigs_soloader / EGL_BAD_PARAMETER\n");
         return EGL_FALSE;
     }
 
