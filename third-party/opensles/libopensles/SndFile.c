@@ -17,6 +17,7 @@
 /** \brief libsndfile integration */
 
 #include "sles_allinclusive.h"
+#include <sndfile.h>
 
 
 /** \brief Called by SndFile.c:audioPlayerTransportUpdate after a play state change or seek,
@@ -253,7 +254,7 @@ void audioPlayerTransportUpdate(CAudioPlayer *audioPlayer)
 SLresult SndFile_Realize(CAudioPlayer *this)
 {
     SLresult result = SL_RESULT_SUCCESS;
-    if (NULL != this->mSndFile.mPathname) {
+    if (NULL != this->mSndFile.mPathname || -1 < this->mSndFile.mFD) {
         this->mSndFile.mSfInfo.format = 0;
         if(this->mSndFile.mPathname != NULL)
             this->mSndFile.mSNDFILE = sf_open(
@@ -273,6 +274,14 @@ SLresult SndFile_Realize(CAudioPlayer *this)
             assert(0 == ok);
             SLBufferQueueItf bufferQueue = &this->mBufferQueue.mItf;
             IBufferQueue *thisBQ = (IBufferQueue *) bufferQueue;
+            thisBQ->samplerate = this->mSndFile.mSfInfo.samplerate*1000;
+            thisBQ->channels = this->mSndFile.mSfInfo.channels;
+            if((this->mSndFile.mSfInfo.format & SF_FORMAT_SUBMASK) == SF_FORMAT_PCM_U8) {
+                thisBQ->bps = SL_PCMSAMPLEFORMAT_FIXED_8;    
+            } else {
+                thisBQ->bps = SL_PCMSAMPLEFORMAT_FIXED_16;
+            }
+            thisBQ->bps = sf_current_byterate(this->mSndFile.mSNDFILE);
             IBufferQueue_RegisterCallback(&thisBQ->mItf, SndFile_Callback, this);
             this->mPrefetchStatus.mStatus = SL_PREFETCHSTATUS_SUFFICIENTDATA;
             // this is the initial duration; will update when a new maximum position is detected
