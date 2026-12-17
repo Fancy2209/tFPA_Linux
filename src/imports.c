@@ -692,6 +692,10 @@ EGLBoolean eglInitialize_soloader(EGLDisplay dpy, EGLint *major, EGLint *minor) 
             abort();
     }
 
+    float refresh_rate = SDL_GetWindowFullscreenMode(sdl_window)->refresh_rate;
+    int interval = (interval == 0.0f) ? 1 : 60/refresh_rate;
+    SDL_GL_SetSwapInterval(interval);
+
     if (major) *major = 2;
     if (minor) *minor = 2;
 
