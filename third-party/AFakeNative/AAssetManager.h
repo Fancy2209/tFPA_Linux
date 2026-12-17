@@ -88,6 +88,8 @@ int AAsset_read(AAsset* asset, void* buf, size_t count);
  */
 off_t AAsset_seek(AAsset* asset, off_t offset, int whence);
 
+off_t AAsset_getLength(AAsset *asset);
+
 #ifdef __cplusplus
 };
 #endif

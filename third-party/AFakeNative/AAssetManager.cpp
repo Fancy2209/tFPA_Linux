@@ -15,6 +15,7 @@ typedef struct assetManager {
 typedef struct aAsset {
     char * filename;
     FILE* f;
+    off_t filesize;
 } asset;
 
 static AAssetManager * g_AAssetManager = nullptr;
@@ -31,6 +32,23 @@ AAssetManager * AAssetManager_create() {
 
     return g_AAssetManager;
 }
+
+// Source - https://stackoverflow.com/a/8384
+// Posted by T Percival, modified by community. See post 'Timeline' for change history
+// Retrieved 2026-12-16, License - CC BY-SA 4.0
+
+#include <sys/stat.h>
+#include <sys/types.h>
+
+static off_t fsize(const char *filename) {
+    struct stat st; 
+
+    if (stat(filename, &st) == 0)
+        return st.st_size;
+
+    return -1; 
+}
+
 
 AAsset* AAssetManager_open(AAssetManager* mgr, const char* filename, int mode) {
     std::string realp = std::string("./") + std::string("assets/") + std::string(filename);
@@ -51,6 +69,7 @@ AAsset* AAssetManager_open(AAssetManager* mgr, const char* filename, int mode) {
         a = nullptr;
     }
 
+    a->filesize = fsize(a->filename);
     ALOGD("[AAssetManager] AAssetManager_open(%p, %s, %i): %p", mgr, realp.c_str(), mode, a);
     return (AAsset *) a;
 }
@@ -112,4 +131,9 @@ off_t AAsset_seek(AAsset* asset, off_t offset, int whence) {
 #endif
 
     return ret;
+}
+
+off_t AAsset_getLength(AAsset *asset) {
+    auto * a = (aAsset *) asset;
+    return a->filesize;
 }

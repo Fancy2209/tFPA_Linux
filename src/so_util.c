@@ -8,6 +8,7 @@
  */
 
 #include <assert.h>
+#include <stdint.h>
 #include <elf.h>
 #include <errno.h>
 #include <malloc.h>
@@ -419,6 +420,11 @@ int so_relocate(void) {
   return 0;
 }
 
+void missing() {
+  fprintf(stderr, "Called Missing Function!\n"); fflush(stderr);
+  abort();
+}
+
 int so_resolve(DynLibFunction *funcs, int num_funcs,
                int taint_missing_imports) {
   for (int i = 0; i < elf_hdr->e_shnum; i++) {
@@ -439,6 +445,8 @@ int so_resolve(DynLibFunction *funcs, int num_funcs,
             // make it crash for debugging
             if (taint_missing_imports)
               *ptr = rels[j].r_offset;
+            else
+              *ptr = (uintptr_t)&missing;
 
             char *name = dynstrtab + sym->st_name;
             bool found = false;
@@ -503,7 +511,7 @@ uintptr_t so_find_rel_addr(const char *symbol) {
         Elf64_Sym *sym = &syms[ELF64_R_SYM(rels[j].r_info)];
 
         int type = ELF64_R_TYPE(rels[j].r_info);
-        if (type == R_AARCH64_GLOB_DAT || type == R_AARCH64_JUMP_SLOT) {
+        if (type == R_X86_64_GLOB_DAT || type == R_X86_64_JUMP_SLOT) {
           char *name = dynstrtab + sym->st_name;
           if (strcmp(name, symbol) == 0)
             return (uintptr_t)text_base + rels[j].r_offset;

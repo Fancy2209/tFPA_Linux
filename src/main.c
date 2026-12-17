@@ -8,8 +8,6 @@
  */
 
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_hints.h>
-#include <SDL3/SDL_init.h>
 #include <fcntl.h>
 #include <linux/fb.h>
 #include <stdlib.h>
@@ -23,6 +21,8 @@
 #include "imports.h"
 #include "so_util.h"
 #include "util.h"
+#include <AFakeNative/AFakeNative.h>
+#include "glad/gles1.h"
 
 static void *heap_so_base = NULL;
 static size_t heap_so_limit = 0;
@@ -44,9 +44,28 @@ static void init_heap(void) {
   heap_so_limit = heap_size;
 }
 
+#include <SDL3/SDL.h>
+SDL_Window* window;
+SDL_GLContext context;
 int main(void) {
-  debugPrintf("Max Payne for ARM64 Linux\n");
+  //debugPrintf("Max Payne for ARM64 Linux\n");
+  
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 1);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
 
+    window = SDL_CreateWindow("The Fancy Pants Adventures", 1280, 720, SDL_WINDOW_OPENGL);
+    context = SDL_GL_CreateContext(window);
+
+    if(!SDL_GL_MakeCurrent(window, context)) {
+        fprintf(stderr, "SDL_GL_MakeCurrent FAILED %s!!\n", SDL_GetError());
+        abort();
+    }
+
+    if(gladLoadGLES1(SDL_GL_GetProcAddress) == 0) {
+        fprintf(stderr, "GLAD FAILED!!\n");
+        abort();
+    }
   // Initialize heap for ARM64 Linux
   init_heap();
 
@@ -75,7 +94,7 @@ int main(void) {
 
   // won't save without it
   // debugPrintf("Creating savegames directory...\n");
-  mkdir("gamedata/savegames", 0755);
+  //mkdir("gamedata/savegames", 0755);
 
   debugPrintf("Updating imports...\n");
   update_imports();
@@ -83,7 +102,7 @@ int main(void) {
   // debugPrintf("Relocating and resolving...\n");
   debugPrintf("Relocating and resolving...\n");
   so_relocate();
-  so_resolve(dynlib_functions, dynlib_numfunctions, 1);
+  so_resolve(dynlib_functions, dynlib_numfunctions, 0);
 
   // Make text segment writable for patching
   debugPrintf("Making text segment writable for patching...\n");
@@ -105,6 +124,32 @@ int main(void) {
   so_free_temp();
 
   // RUN GAME!!!!!
+
+  int (*ANativeActivity_onCreate)(ANativeActivity *activity, void *savedState,
+									size_t savedStateSize) = (void *) so_find_addr_rx("ANativeActivity_onCreate");
+
+	ANativeActivity *activity = ANativeActivity_create();
+	printf("Created NativeActivity object\n");
+
+	ANativeActivity_onCreate(activity, NULL, 0);
+	printf("ANativeActivity_onCreate() passed\n");
+
+	AInputQueue *aInputQueue = AInputQueue_create();
+	activity->callbacks->onInputQueueCreated(activity, aInputQueue);
+	printf("onInputQueueCreated() passed\n");
+
+	ANativeWindow *aNativeWindow = ANativeWindow_create();
+	activity->callbacks->onNativeWindowCreated(activity, aNativeWindow);
+	printf("onNativeWindowCreated() passed\n");
+
+	activity->callbacks->onStart(activity);
+	printf("onStart() passed\n");
+
+	activity->callbacks->onResume(activity);
+	printf("onResume() passed\n");
+
+	activity->callbacks->onWindowFocusChanged(activity, 1);
+	printf("onWindowFocusChanged() passed\n");
 
   SDL_Quit();
 
