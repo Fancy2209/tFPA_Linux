@@ -8,7 +8,6 @@
  */
 
 #include <SDL3/SDL_egl.h>
-#include "glad/gles1.h"
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_timer.h>
@@ -1008,6 +1007,154 @@ EGLBoolean eglGetConfigs_soloader(EGLDisplay display, EGLConfig * configs,
     return EGL_TRUE;
 }
 
+// Wrappers because glad seems to be drunk
+#include "glad/gles1.h"
+void glActiveTexture_soloader(GLenum texture) { glActiveTexture(texture); }
+void glAlphaFunc_soloader(GLenum func, GLfloat ref) { glAlphaFunc(func, ref); }
+void glAlphaFuncx_soloader(GLenum func, GLfixed ref) { glAlphaFuncx(func, ref); }
+void glBindBuffer_soloader(GLenum target, GLuint buffer) { glBindBuffer(target, buffer); }
+void glBindTexture_soloader(GLenum target, GLuint texture) { glBindTexture(target, texture); }
+void glBlendFunc_soloader(GLenum sfactor, GLenum dfactor) { glBlendFunc(sfactor, dfactor); }
+void glBufferData_soloader(GLenum target, GLsizeiptr size, const void * data, GLenum usage) { glBufferData(target, size, data, usage); }
+void glBufferSubData_soloader(GLenum target, GLintptr offset, GLsizeiptr size, const void * data) { glBufferSubData(target, offset, size, data); }
+void glClear_soloader(GLbitfield mask) { glClear(mask); }
+void glClearColor_soloader(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha) { glClearColor(red, green, blue, alpha); }
+void glClearColorx_soloader(GLfixed red, GLfixed green, GLfixed blue, GLfixed alpha) { glClearColorx(red, green, blue, alpha); }
+void glClearDepthf_soloader(GLfloat d) { glClearDepthf(d); }
+void glClearDepthx_soloader(GLfixed depth) { glClearDepthx(depth); }
+void glClearStencil_soloader(GLint s) { glClearStencil(s); }
+void glClientActiveTexture_soloader(GLenum texture) { glClientActiveTexture(texture); }
+void glClipPlanef_soloader(GLenum p, const GLfloat * eqn) { glClipPlanef(p, eqn); }
+void glClipPlanex_soloader(GLenum plane, const GLfixed * equation) { glClipPlanex(plane, equation); }
+void glColor4f_soloader(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha) { glColor4f(red, green, blue, alpha); }
+void glColor4ub_soloader(GLubyte red, GLubyte green, GLubyte blue, GLubyte alpha) { glColor4ub(red, green, blue, alpha); }
+void glColor4x_soloader(GLfixed red, GLfixed green, GLfixed blue, GLfixed alpha) { glColor4x(red, green, blue, alpha); }
+void glColorMask_soloader(GLboolean red, GLboolean green, GLboolean blue, GLboolean alpha) { glColorMask(red, green, blue, alpha); }
+void glColorPointer_soloader(GLint size, GLenum type, GLsizei stride, const void * pointer) { glColorPointer(size, type, stride, pointer); }
+void glCompressedTexImage2D_soloader(GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height, GLint border, GLsizei imageSize, const void * data) { glCompressedTexImage2D(target, level, internalformat, width, height, border, imageSize, data); }
+void glCompressedTexSubImage2D_soloader(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLsizei imageSize, const void * data) { glCompressedTexSubImage2D(target, level, xoffset, yoffset, width, height, format, imageSize, data); }
+void glCopyTexImage2D_soloader(GLenum target, GLint level, GLenum internalformat, GLint x, GLint y, GLsizei width, GLsizei height, GLint border) { glCopyTexImage2D(target, level, internalformat, x, y, width, height, border); }
+void glCopyTexSubImage2D_soloader(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLint x, GLint y, GLsizei width, GLsizei height) { glCopyTexSubImage2D(target, level, xoffset, yoffset, x, y, width, height); }
+void glCullFace_soloader(GLenum mode) { glCullFace(mode); }
+void glDeleteBuffers_soloader(GLsizei n, const GLuint * buffers) { glDeleteBuffers(n, buffers); }
+void glDeleteTextures_soloader(GLsizei n, const GLuint * textures) { glDeleteTextures(n, textures); }
+void glDepthFunc_soloader(GLenum func) { glDepthFunc(func); }
+void glDepthMask_soloader(GLboolean flag) { glDepthMask(flag); }
+void glDepthRangef_soloader(GLfloat n, GLfloat f) { glDepthRangef(n, f); }
+void glDepthRangex_soloader(GLfixed n, GLfixed f) { glDepthRangex(n, f); }
+void glDisable_soloader(GLenum cap) { glDisable(cap); }
+void glDisableClientState_soloader(GLenum array) { glDisableClientState(array); }
+void glDrawArrays_soloader(GLenum mode, GLint first, GLsizei count) { glDrawArrays(mode, first, count); }
+void glDrawElements_soloader(GLenum mode, GLsizei count, GLenum type, const void * indices) { glDrawElements(mode, count, type, indices); }
+void glEnable_soloader(GLenum cap) { glEnable(cap); }
+void glEnableClientState_soloader(GLenum array) { glEnableClientState(array); }
+void glFinish_soloader(void) { glFinish(); }
+void glFlush_soloader(void) { glFlush(); }
+void glFogf_soloader(GLenum pname, GLfloat param) { glFogf(pname, param); }
+void glFogfv_soloader(GLenum pname, const GLfloat * params) { glFogfv(pname, params); }
+void glFogx_soloader(GLenum pname, GLfixed param) { glFogx(pname, param); }
+void glFogxv_soloader(GLenum pname, const GLfixed * param) { glFogxv(pname, param); }
+void glFrontFace_soloader(GLenum mode) { glFrontFace(mode); }
+void glFrustumf_soloader(GLfloat l, GLfloat r, GLfloat b, GLfloat t, GLfloat n, GLfloat f) { glFrustumf(l, r, b, t, n, f); }
+void glFrustumx_soloader(GLfixed l, GLfixed r, GLfixed b, GLfixed t, GLfixed n, GLfixed f) { glFrustumx(l, r, b, t, n, f); }
+void glGenBuffers_soloader(GLsizei n, GLuint * buffers) { glGenBuffers(n, buffers); }
+void glGenTextures_soloader(GLsizei n, GLuint * textures) { glGenTextures(n, textures); }
+void glGetBooleanv_soloader(GLenum pname, GLboolean * data) { glGetBooleanv(pname, data); }
+void glGetBufferParameteriv_soloader(GLenum target, GLenum pname, GLint * params) { glGetBufferParameteriv(target, pname, params); }
+void glGetClipPlanef_soloader(GLenum plane, GLfloat * equation) { glGetClipPlanef(plane, equation); }
+void glGetClipPlanex_soloader(GLenum plane, GLfixed * equation) { glGetClipPlanex(plane, equation); }
+GLenum glGetError_soloader(void) { return glGetError(); }
+void glGetFixedv_soloader(GLenum pname, GLfixed * data) { glGetFixedv(pname, data); }
+void glGetFloatv_soloader(GLenum pname, GLfloat * data) { glGetFloatv(pname, data); }
+void glGetIntegerv_soloader(GLenum pname, GLint * data) { glGetIntegerv(pname, data); }
+void glGetLightfv_soloader(GLenum light, GLenum pname, GLfloat * params) { glGetLightfv(light, pname, params); }
+void glGetLightxv_soloader(GLenum light, GLenum pname, GLfixed * params) { glGetLightxv(light, pname, params); }
+void glGetMaterialfv_soloader(GLenum face, GLenum pname, GLfloat * params) { glGetMaterialfv(face, pname, params); }
+void glGetMaterialxv_soloader(GLenum face, GLenum pname, GLfixed * params) { glGetMaterialxv(face, pname, params); }
+void glGetPointerv_soloader(GLenum pname, void ** params) { glGetPointerv(pname, params); }
+const char* glGetString_soloader(GLenum name) { return glGetString(name); }
+GLbool glIsBuffer_soloader(GLuint buffer) { return glIsBuffer(buffer); }
+GLbool glIsEnabled_soloader(GLenum cap) { return glIsEnabled(cap); }
+GLbool glIsTexture_soloader(GLuint texture) { return glIsTexture(texture); }
+void glGetTexEnvfv_soloader(GLenum target, GLenum pname, GLfloat * params) { glGetTexEnvfv(target, pname, params); }
+void glGetTexEnviv_soloader(GLenum target, GLenum pname, GLint * params) { glGetTexEnviv(target, pname, params); }
+void glGetTexEnvxv_soloader(GLenum target, GLenum pname, GLfixed * params) { glGetTexEnvxv(target, pname, params); }
+void glGetTexParameterfv_soloader(GLenum target, GLenum pname, GLfloat * params) { glGetTexParameterfv(target, pname, params); }
+void glGetTexParameteriv_soloader(GLenum target, GLenum pname, GLint * params) { glGetTexParameteriv(target, pname, params); }
+void glGetTexParameterxv_soloader(GLenum target, GLenum pname, GLfixed * params) { glGetTexParameterxv(target, pname, params); }
+void glHint_soloader(GLenum target, GLenum mode) { glHint(target, mode); }
+void glLightModelf_soloader(GLenum pname, GLfloat param) { glLightModelf(pname, param); }
+void glLightModelfv_soloader(GLenum pname, const GLfloat * params) { glLightModelfv(pname, params); }
+void glLightModelx_soloader(GLenum pname, GLfixed param) { glLightModelx(pname, param); }
+void glLightModelxv_soloader(GLenum pname, const GLfixed * param) { glLightModelxv(pname, param); }
+void glLightf_soloader(GLenum light, GLenum pname, GLfloat param) { glLightf(light, pname, param); }
+void glLightfv_soloader(GLenum light, GLenum pname, const GLfloat * params) { glLightfv(light, pname, params); }
+void glLightx_soloader(GLenum light, GLenum pname, GLfixed param) { glLightx(light, pname, param); }
+void glLightxv_soloader(GLenum light, GLenum pname, const GLfixed * params) { glLightxv(light, pname, params); }
+void glLineWidth_soloader(GLfloat width) { glLineWidth(width); }
+void glLineWidthx_soloader(GLfixed width) { glLineWidthx(width); }
+void glLoadIdentity_soloader(void) { glLoadIdentity(); }
+void glLoadMatrixf_soloader(const GLfloat * m) { glLoadMatrixf(m); }
+void glLoadMatrixx_soloader(const GLfixed * m) { glLoadMatrixx(m); }
+void glLogicOp_soloader(GLenum opcode) { glLogicOp(opcode); }
+void glMaterialf_soloader(GLenum face, GLenum pname, GLfloat param) { glMaterialf(face, pname, param); }
+void glMaterialfv_soloader(GLenum face, GLenum pname, const GLfloat * params) { glMaterialfv(face, pname, params); }
+void glMaterialx_soloader(GLenum face, GLenum pname, GLfixed param) { glMaterialx(face, pname, param); }
+void glMaterialxv_soloader(GLenum face, GLenum pname, const GLfixed * param) { glMaterialxv(face, pname, param); }
+void glMatrixMode_soloader(GLenum mode) { glMatrixMode(mode); }
+void glMultMatrixf_soloader(const GLfloat * m) { glMultMatrixf(m); }
+void glMultMatrixx_soloader(const GLfixed * m) { glMultMatrixx(m); }
+void glMultiTexCoord4f_soloader(GLenum target, GLfloat s, GLfloat t, GLfloat r, GLfloat q) { glMultiTexCoord4f(target, s, t, r, q); }
+void glMultiTexCoord4x_soloader(GLenum texture, GLfixed s, GLfixed t, GLfixed r, GLfixed q) { glMultiTexCoord4x(texture, s, t, r, q); }
+void glNormal3f_soloader(GLfloat nx, GLfloat ny, GLfloat nz) { glNormal3f(nx, ny, nz); }
+void glNormal3x_soloader(GLfixed nx, GLfixed ny, GLfixed nz) { glNormal3x(nx, ny, nz); }
+void glNormalPointer_soloader(GLenum type, GLsizei stride, const void * pointer) { glNormalPointer(type, stride, pointer); }
+void glOrthof_soloader(GLfloat l, GLfloat r, GLfloat b, GLfloat t, GLfloat n, GLfloat f) { glOrthof(l, r, b, t, n, f); }
+void glOrthox_soloader(GLfixed l, GLfixed r, GLfixed b, GLfixed t, GLfixed n, GLfixed f) { glOrthox(l, r, b, t, n, f); }
+void glPixelStorei_soloader(GLenum pname, GLint param) { glPixelStorei(pname, param); }
+void glPointParameterf_soloader(GLenum pname, GLfloat param) { glPointParameterf(pname, param); }
+void glPointParameterfv_soloader(GLenum pname, const GLfloat * params) { glPointParameterfv(pname, params); }
+void glPointParameterx_soloader(GLenum pname, GLfixed param) { glPointParameterx(pname, param); }
+void glPointParameterxv_soloader(GLenum pname, const GLfixed * params) { glPointParameterxv(pname, params); }
+void glPointSize_soloader(GLfloat size) { glPointSize(size); }
+void glPointSizex_soloader(GLfixed size) { glPointSizex(size); }
+void glPolygonOffset_soloader(GLfloat factor, GLfloat units) { glPolygonOffset(factor, units); }
+void glPolygonOffsetx_soloader(GLfixed factor, GLfixed units) { glPolygonOffsetx(factor, units); }
+void glPopMatrix_soloader(void) { glPopMatrix(); }
+void glPushMatrix_soloader(void) { glPushMatrix(); }
+void glReadPixels_soloader(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, void * pixels) { glReadPixels(x, y, width, height, format, type, pixels); }
+void glRotatef_soloader(GLfloat angle, GLfloat x, GLfloat y, GLfloat z) { glRotatef(angle, x, y, z); }
+void glRotatex_soloader(GLfixed angle, GLfixed x, GLfixed y, GLfixed z) { glRotatex(angle, x, y, z); }
+void glSampleCoverage_soloader(GLfloat value, GLboolean invert) { glSampleCoverage(value, invert); }
+void glSampleCoveragex_soloader(GLclampx value, GLboolean invert) { glSampleCoveragex(value, invert); }
+void glScalef_soloader(GLfloat x, GLfloat y, GLfloat z) { glScalef(x, y, z); }
+void glScalex_soloader(GLfixed x, GLfixed y, GLfixed z) { glScalex(x, y, z); }
+void glScissor_soloader(GLint x, GLint y, GLsizei width, GLsizei height) { glScissor(x, y, width, height); }
+void glShadeModel_soloader(GLenum mode) { glShadeModel(mode); }
+void glStencilFunc_soloader(GLenum func, GLint ref, GLuint mask) { glStencilFunc(func, ref, mask); }
+void glStencilMask_soloader(GLuint mask) { glStencilMask(mask); }
+void glStencilOp_soloader(GLenum fail, GLenum zfail, GLenum zpass) { glStencilOp(fail, zfail, zpass); }
+void glTexCoordPointer_soloader(GLint size, GLenum type, GLsizei stride, const void * pointer) { glTexCoordPointer(size, type, stride, pointer); }
+void glTexEnvf_soloader(GLenum target, GLenum pname, GLfloat param) { glTexEnvf(target, pname, param); }
+void glTexEnvfv_soloader(GLenum target, GLenum pname, const GLfloat * params) { glTexEnvfv(target, pname, params); }
+void glTexEnvi_soloader(GLenum target, GLenum pname, GLint param) { glTexEnvi(target, pname, param); }
+void glTexEnviv_soloader(GLenum target, GLenum pname, const GLint * params) { glTexEnviv(target, pname, params); }
+void glTexEnvx_soloader(GLenum target, GLenum pname, GLfixed param) { glTexEnvx(target, pname, param); }
+void glTexEnvxv_soloader(GLenum target, GLenum pname, const GLfixed * params) { glTexEnvxv(target, pname, params); }
+void glTexImage2D_soloader(GLenum target, GLint level, GLint internalformat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const void * pixels) { glTexImage2D(target, level, internalformat, width, height, border, format, type, pixels); }
+void glTexParameterf_soloader(GLenum target, GLenum pname, GLfloat param) { glTexParameterf(target, pname, param); }
+void glTexParameterfv_soloader(GLenum target, GLenum pname, const GLfloat * params) { glTexParameterfv(target, pname, params); }
+void glTexParameteri_soloader(GLenum target, GLenum pname, GLint param) { glTexParameteri(target, pname, param); }
+void glTexParameteriv_soloader(GLenum target, GLenum pname, const GLint * params) { glTexParameteriv(target, pname, params); }
+void glTexParameterx_soloader(GLenum target, GLenum pname, GLfixed param) { glTexParameterx(target, pname, param); }
+void glTexParameterxv_soloader(GLenum target, GLenum pname, const GLfixed * params) { glTexParameterxv(target, pname, params); }
+void glTexSubImage2D_soloader(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLenum type, const void * pixels) { glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels); }
+void glTranslatef_soloader(GLfloat x, GLfloat y, GLfloat z) { glTranslatef(x, y, z); }
+void glTranslatex_soloader(GLfixed x, GLfixed y, GLfixed z) { glTranslatex(x, y, z); }
+void glVertexPointer_soloader(GLint size, GLenum type, GLsizei stride, const void * pointer) { glVertexPointer(size, type, stride, pointer); }
+void glViewport_soloader(GLint x, GLint y, GLsizei width, GLsizei height) { glViewport(x, y, width, height); }
+
+
 // import table
 
 DynLibFunction dynlib_functions[] = {
@@ -1180,25 +1327,25 @@ DynLibFunction dynlib_functions[] = {
     {"localtime_r", (uintptr_t)&localtime_r},
     {"strftime", (uintptr_t)&strftime},
 
-        { "eglBindAPI", (uintptr_t)&eglBindAPI },
-        { "eglChooseConfig", (uintptr_t)&eglChooseConfig_soloader },
-        { "eglCreateContext", (uintptr_t)&eglCreateContext_soloader },
-        { "eglCreateWindowSurface", (uintptr_t)&eglCreateWindowSurface_soloader },
-        { "eglDestroyContext", (uintptr_t)&eglDestroyContext_soloader },
-        { "eglDestroySurface", (uintptr_t)&eglDestroySurface_soloader },
-        { "eglGetConfigAttrib", (uintptr_t)&eglGetConfigAttrib_soloader },
-        { "eglGetConfigs", (uintptr_t)&eglGetConfigs_soloader },
-        { "eglGetCurrentContext", (uintptr_t)&eglGetCurrentContext_soloader },
-        { "eglGetDisplay", (uintptr_t)&eglGetDisplay },
-        { "eglGetError", (uintptr_t)&ret0 },
-        { "eglGetProcAddress", (uintptr_t)&eglGetProcAddress },
-        { "eglInitialize", (uintptr_t)&eglInitialize_soloader },
-        { "eglMakeCurrent", (uintptr_t)&eglMakeCurrent_soloader },
-        { "eglQueryContext", (uintptr_t)&eglQueryContext_soloader },
-        { "eglQueryString", (uintptr_t)&eglQueryString_soloader },
-        { "eglQuerySurface", (uintptr_t)&eglQuerySurface_soloader },
-        { "eglSwapBuffers", (uintptr_t)&eglSwapBuffers },
-        { "eglTerminate", (uintptr_t)&eglTerminate_soloader },
+    { "eglBindAPI", (uintptr_t)&eglBindAPI },
+    { "eglChooseConfig", (uintptr_t)&eglChooseConfig_soloader },
+    { "eglCreateContext", (uintptr_t)&eglCreateContext_soloader },
+    { "eglCreateWindowSurface", (uintptr_t)&eglCreateWindowSurface_soloader },
+    { "eglDestroyContext", (uintptr_t)&eglDestroyContext_soloader },
+    { "eglDestroySurface", (uintptr_t)&eglDestroySurface_soloader },
+    { "eglGetConfigAttrib", (uintptr_t)&eglGetConfigAttrib_soloader },
+    { "eglGetConfigs", (uintptr_t)&eglGetConfigs_soloader },
+    { "eglGetCurrentContext", (uintptr_t)&eglGetCurrentContext_soloader },
+    { "eglGetDisplay", (uintptr_t)&eglGetDisplay },
+    { "eglGetError", (uintptr_t)&eglGetError },
+    { "eglGetProcAddress", (uintptr_t)&eglGetProcAddress },
+    { "eglInitialize", (uintptr_t)&eglInitialize_soloader },
+    { "eglMakeCurrent", (uintptr_t)&eglMakeCurrent_soloader },
+    { "eglQueryContext", (uintptr_t)&eglQueryContext_soloader },
+    { "eglQueryString", (uintptr_t)&eglQueryString_soloader },
+    { "eglQuerySurface", (uintptr_t)&eglQuerySurface_soloader },
+    { "eglSwapBuffers", (uintptr_t)&eglSwapBuffers },
+    { "eglTerminate", (uintptr_t)&eglTerminate_soloader },
 
     {"abort", (uintptr_t)&abort},
     {"exit", (uintptr_t)&exit},
@@ -1223,56 +1370,150 @@ DynLibFunction dynlib_functions[] = {
 
     {"getenv", (uintptr_t)&getenv},
 
-    {"glActiveTexture", (uintptr_t)&glActiveTexture},
-    {"glBindBuffer", (uintptr_t)&glBindBuffer},
-    {"glBindTexture", (uintptr_t)&glBindTexture},
-    {"glBlendFunc", (uintptr_t)&glBlendFunc},
-    {"glBufferData", (uintptr_t)&glBufferData},
-    {"glClear", (uintptr_t)&glClear},
-    {"glClearColor", (uintptr_t)&glClearColor},
-    {"glClearDepthf", (uintptr_t)&glClearDepthf},
-    {"glClearStencil", (uintptr_t)&glClearStencil},
-    {"glCompressedTexImage2D", (uintptr_t)&glCompressedTexImage2D},
-    {"glCullFace", (uintptr_t)&glCullFace},
-    {"glDeleteBuffers", (uintptr_t)&glDeleteBuffers},
-    {"glDeleteTextures", (uintptr_t)&glDeleteTextures},
-    {"glDepthFunc", (uintptr_t)&glDepthFunc},
-    {"glDepthMask", (uintptr_t)&glDepthMask},
-    {"glDepthRangef", (uintptr_t)&glDepthRangef},
-    {"glDisable", (uintptr_t)&glDisable},
-    {"glDrawArrays", (uintptr_t)&glDrawArrays},
-    {"glDrawElements", (uintptr_t)&glDrawElements},
-    {"glEnable", (uintptr_t)&glEnable},
-    {"glFinish", (uintptr_t)&glFinish},
-    {"glFrontFace", (uintptr_t)&glFrontFace},
-    {"glGenBuffers", (uintptr_t)&glGenBuffers},
-    {"glGenTextures", (uintptr_t)&glGenTextures},
-    {"glGetError", (uintptr_t)&glGetError},
-    {"glGetBooleanv", (uintptr_t)&glGetBooleanv},
-    {"glGetIntegerv", (uintptr_t)&glGetIntegerv},
-    {"glGetString", (uintptr_t)&glGetString},
-    {"glHint", (uintptr_t)&glHint},
-    {"glPolygonOffset", (uintptr_t)&glPolygonOffset},
-    {"glReadPixels", (uintptr_t)&glReadPixels},
-    {"glScissor", (uintptr_t)&glScissor},
-    {"glTexImage2D", (uintptr_t)&glTexImage2D},
-    {"glTexParameterf", (uintptr_t)&glTexParameterf},
-    {"glTexParameteri", (uintptr_t)&glTexParameteri},
-    {"glViewport", (uintptr_t)&glViewport},
-    {"glClearDepthx", (uintptr_t)&glClearDepthx},
-    {"glClientActiveTexture", (uintptr_t)&glClientActiveTexture},
-    {"glDisableClientState", (uintptr_t)&glDisableClientState},
-    {"glVertexPointer", (uintptr_t)&glVertexPointer},
-    {"glNormalPointer", (uintptr_t)&glNormalPointer},
-    {"glColorPointer", (uintptr_t)&glColorPointer},
-    {"glEnableClientState", (uintptr_t)&glEnableClientState},
-    {"glTexCoordPointer", (uintptr_t)&glTexCoordPointer},
-    {"glMatrixMode", (uintptr_t)&glMatrixMode},
-    {"glLoadMatrixf", (uintptr_t)&glLoadMatrixf},
-    {"glTexEnvi", (uintptr_t)&glTexEnvi},
-    {"glTexEnvf", (uintptr_t)&glTexEnvf},
-    {"glPixelStorei", (uintptr_t)&glPixelStorei},
-    {"glTexSubImage2D", (uintptr_t)&glTexSubImage2D},
+    { "glActiveTexture", (uintptr_t)&glActiveTexture_soloader },
+    { "glAlphaFunc", (uintptr_t)&glAlphaFunc_soloader },
+    { "glAlphaFuncx", (uintptr_t)&glAlphaFuncx_soloader },
+    { "glBindBuffer", (uintptr_t)&glBindBuffer_soloader },
+    { "glBindTexture", (uintptr_t)&glBindTexture_soloader },
+    { "glBlendFunc", (uintptr_t)&glBlendFunc_soloader },
+    { "glBufferData", (uintptr_t)&glBufferData_soloader },
+    { "glBufferSubData", (uintptr_t)&glBufferSubData_soloader },
+    { "glClear", (uintptr_t)&glClear_soloader },
+    { "glClearColor", (uintptr_t)&glClearColor_soloader },
+    { "glClearColorx", (uintptr_t)&glClearColorx_soloader },
+    { "glClearDepthf", (uintptr_t)&glClearDepthf_soloader },
+    { "glClearDepthx", (uintptr_t)&glClearDepthx_soloader },
+    { "glClearStencil", (uintptr_t)&glClearStencil_soloader },
+    { "glClientActiveTexture", (uintptr_t)&glClientActiveTexture_soloader },
+    { "glClipPlanef", (uintptr_t)&glClipPlanef_soloader },
+    { "glClipPlanex", (uintptr_t)&glClipPlanex_soloader },
+    { "glColor4f", (uintptr_t)&glColor4f_soloader },
+    { "glColor4ub", (uintptr_t)&glColor4ub_soloader },
+    { "glColor4x", (uintptr_t)&glColor4x_soloader },
+    { "glColorMask", (uintptr_t)&glColorMask_soloader },
+    { "glColorPointer", (uintptr_t)&glColorPointer_soloader },
+    { "glCompressedTexImage2D", (uintptr_t)&glCompressedTexImage2D_soloader },
+    { "glCompressedTexSubImage2D", (uintptr_t)&glCompressedTexSubImage2D_soloader },
+    { "glCopyTexImage2D", (uintptr_t)&glCopyTexImage2D_soloader },
+    { "glCopyTexSubImage2D", (uintptr_t)&glCopyTexSubImage2D_soloader },
+    { "glCullFace", (uintptr_t)&glCullFace_soloader },
+    { "glDeleteBuffers", (uintptr_t)&glDeleteBuffers_soloader },
+    { "glDeleteTextures", (uintptr_t)&glDeleteTextures_soloader },
+    { "glDepthFunc", (uintptr_t)&glDepthFunc_soloader },
+    { "glDepthMask", (uintptr_t)&glDepthMask_soloader },
+    { "glDepthRangef", (uintptr_t)&glDepthRangef_soloader },
+    { "glDepthRangex", (uintptr_t)&glDepthRangex_soloader },
+    { "glDisable", (uintptr_t)&glDisable_soloader },
+    { "glDisableClientState", (uintptr_t)&glDisableClientState_soloader },
+    { "glDrawArrays", (uintptr_t)&glDrawArrays_soloader },
+    { "glDrawElements", (uintptr_t)&glDrawElements_soloader },
+    { "glEnable", (uintptr_t)&glEnable_soloader },
+    { "glEnableClientState", (uintptr_t)&glEnableClientState_soloader },
+    { "glFinish", (uintptr_t)&glFinish_soloader },
+    { "glFlush", (uintptr_t)&glFlush_soloader },
+    { "glFogf", (uintptr_t)&glFogf_soloader },
+    { "glFogfv", (uintptr_t)&glFogfv_soloader },
+    { "glFogx", (uintptr_t)&glFogx_soloader },
+    { "glFogxv", (uintptr_t)&glFogxv_soloader },
+    { "glFrontFace", (uintptr_t)&glFrontFace_soloader },
+    { "glFrustumf", (uintptr_t)&glFrustumf_soloader },
+    { "glFrustumx", (uintptr_t)&glFrustumx_soloader },
+    { "glGenBuffers", (uintptr_t)&glGenBuffers_soloader },
+    { "glGenTextures", (uintptr_t)&glGenTextures_soloader },
+    { "glGetBooleanv", (uintptr_t)&glGetBooleanv_soloader },
+    { "glGetBufferParameteriv", (uintptr_t)&glGetBufferParameteriv_soloader },
+    { "glGetClipPlanef", (uintptr_t)&glGetClipPlanef_soloader },
+    { "glGetClipPlanex", (uintptr_t)&glGetClipPlanex_soloader },
+    { "glGetError", (uintptr_t)&glGetError_soloader },
+    { "glGetFixedv", (uintptr_t)&glGetFixedv_soloader },
+    { "glGetFloatv", (uintptr_t)&glGetFloatv_soloader },
+    { "glGetIntegerv", (uintptr_t)&glGetIntegerv_soloader },
+    { "glGetLightfv", (uintptr_t)&glGetLightfv_soloader },
+    { "glGetLightxv", (uintptr_t)&glGetLightxv_soloader },
+    { "glGetMaterialfv", (uintptr_t)&glGetMaterialfv_soloader },
+    { "glGetMaterialxv", (uintptr_t)&glGetMaterialxv_soloader },
+    { "glGetPointerv", (uintptr_t)&glGetPointerv_soloader },
+    { "glGetString", (uintptr_t)&glGetString_soloader },
+    { "glGetTexEnvfv", (uintptr_t)&glGetTexEnvfv_soloader },
+    { "glGetTexEnviv", (uintptr_t)&glGetTexEnviv_soloader },
+    { "glGetTexEnvxv", (uintptr_t)&glGetTexEnvxv_soloader },
+    { "glGetTexParameterfv", (uintptr_t)&glGetTexParameterfv_soloader },
+    { "glGetTexParameteriv", (uintptr_t)&glGetTexParameteriv_soloader },
+    { "glGetTexParameterxv", (uintptr_t)&glGetTexParameterxv_soloader },
+    { "glHint", (uintptr_t)&glHint_soloader },
+    { "glIsBuffer", (uintptr_t)&glIsBuffer_soloader },
+    { "glIsEnabled", (uintptr_t)&glIsEnabled_soloader },
+    { "glIsTexture", (uintptr_t)&glIsTexture_soloader },
+    { "glLightModelf", (uintptr_t)&glLightModelf_soloader },
+    { "glLightModelfv", (uintptr_t)&glLightModelfv_soloader },
+    { "glLightModelx", (uintptr_t)&glLightModelx_soloader },
+    { "glLightModelxv", (uintptr_t)&glLightModelxv_soloader },
+    { "glLightf", (uintptr_t)&glLightf_soloader },
+    { "glLightfv", (uintptr_t)&glLightfv_soloader },
+    { "glLightx", (uintptr_t)&glLightx_soloader },
+    { "glLightxv", (uintptr_t)&glLightxv_soloader },
+    { "glLineWidth", (uintptr_t)&glLineWidth_soloader },
+    { "glLineWidthx", (uintptr_t)&glLineWidthx_soloader },
+    { "glLoadIdentity", (uintptr_t)&glLoadIdentity_soloader },
+    { "glLoadMatrixf", (uintptr_t)&glLoadMatrixf_soloader },
+    { "glLoadMatrixx", (uintptr_t)&glLoadMatrixx_soloader },
+    { "glLogicOp", (uintptr_t)&glLogicOp_soloader },
+    { "glMaterialf", (uintptr_t)&glMaterialf_soloader },
+    { "glMaterialfv", (uintptr_t)&glMaterialfv_soloader },
+    { "glMaterialx", (uintptr_t)&glMaterialx_soloader },
+    { "glMaterialxv", (uintptr_t)&glMaterialxv_soloader },
+    { "glMatrixMode", (uintptr_t)&glMatrixMode_soloader },
+    { "glMultMatrixf", (uintptr_t)&glMultMatrixf_soloader },
+    { "glMultMatrixx", (uintptr_t)&glMultMatrixx_soloader },
+    { "glMultiTexCoord4f", (uintptr_t)&glMultiTexCoord4f_soloader },
+    { "glMultiTexCoord4x", (uintptr_t)&glMultiTexCoord4x_soloader },
+    { "glNormal3f", (uintptr_t)&glNormal3f_soloader },
+    { "glNormal3x", (uintptr_t)&glNormal3x_soloader },
+    { "glNormalPointer", (uintptr_t)&glNormalPointer_soloader },
+    { "glOrthof", (uintptr_t)&glOrthof_soloader },
+    { "glOrthox", (uintptr_t)&glOrthox_soloader },
+    { "glPixelStorei", (uintptr_t)&glPixelStorei_soloader },
+    { "glPointParameterf", (uintptr_t)&glPointParameterf_soloader },
+    { "glPointParameterfv", (uintptr_t)&glPointParameterfv_soloader },
+    { "glPointParameterx", (uintptr_t)&glPointParameterx_soloader },
+    { "glPointParameterxv", (uintptr_t)&glPointParameterxv_soloader },
+    { "glPointSize", (uintptr_t)&glPointSize_soloader },
+    { "glPointSizex", (uintptr_t)&glPointSizex_soloader },
+    { "glPolygonOffset", (uintptr_t)&glPolygonOffset_soloader },
+    { "glPolygonOffsetx", (uintptr_t)&glPolygonOffsetx_soloader },
+    { "glPopMatrix", (uintptr_t)&glPopMatrix_soloader },
+    { "glPushMatrix", (uintptr_t)&glPushMatrix_soloader },
+    { "glReadPixels", (uintptr_t)&glReadPixels_soloader },
+    { "glRotatef", (uintptr_t)&glRotatef_soloader },
+    { "glRotatex", (uintptr_t)&glRotatex_soloader },
+    { "glSampleCoverage", (uintptr_t)&glSampleCoverage_soloader },
+    { "glSampleCoveragex", (uintptr_t)&glSampleCoveragex_soloader },
+    { "glScalef", (uintptr_t)&glScalef_soloader },
+    { "glScalex", (uintptr_t)&glScalex_soloader },
+    { "glScissor", (uintptr_t)&glScissor_soloader },
+    { "glShadeModel", (uintptr_t)&glShadeModel_soloader },
+    { "glStencilFunc", (uintptr_t)&glStencilFunc_soloader },
+    { "glStencilMask", (uintptr_t)&glStencilMask_soloader },
+    { "glStencilOp", (uintptr_t)&glStencilOp_soloader },
+    { "glTexCoordPointer", (uintptr_t)&glTexCoordPointer_soloader },
+    { "glTexEnvf", (uintptr_t)&glTexEnvf_soloader },
+    { "glTexEnvfv", (uintptr_t)&glTexEnvfv_soloader },
+    { "glTexEnvi", (uintptr_t)&glTexEnvi_soloader },
+    { "glTexEnviv", (uintptr_t)&glTexEnviv_soloader },
+    { "glTexEnvx", (uintptr_t)&glTexEnvx_soloader },
+    { "glTexEnvxv", (uintptr_t)&glTexEnvxv_soloader },
+    { "glTexImage2D", (uintptr_t)&glTexImage2D_soloader },
+    { "glTexParameterf", (uintptr_t)&glTexParameterf_soloader },
+    { "glTexParameterfv", (uintptr_t)&glTexParameterfv_soloader },
+    { "glTexParameteri", (uintptr_t)&glTexParameteri_soloader },
+    { "glTexParameteriv", (uintptr_t)&glTexParameteriv_soloader },
+    { "glTexParameterx", (uintptr_t)&glTexParameterx_soloader },
+    { "glTexParameterxv", (uintptr_t)&glTexParameterxv_soloader },
+    { "glTexSubImage2D", (uintptr_t)&glTexSubImage2D_soloader },
+    { "glTranslatef", (uintptr_t)&glTranslatef_soloader },
+    { "glTranslatex", (uintptr_t)&glTranslatex_soloader },
+    { "glVertexPointer", (uintptr_t)&glVertexPointer_soloader },
+    { "glViewport", (uintptr_t)&glViewport_soloader },
     
     // this only uses setjmp in the JPEG loader but not longjmp
     // probably doesn't matter if they're compatible or not
