@@ -6,6 +6,7 @@
 #include <cstring>
 #include <cstdio>
 #include <string>
+#include <fcntl.h>
 
 typedef struct assetManager {
     int dummy = 0; // TODO: mb we will need to store something here in future
@@ -15,7 +16,9 @@ typedef struct assetManager {
 typedef struct aAsset {
     char * filename;
     FILE* f;
-    off_t filesize;
+    size_t bytesRead;
+    size_t fileSize;
+    bool opened = false;
 } asset;
 
 static AAssetManager * g_AAssetManager = nullptr;
@@ -33,29 +36,13 @@ AAssetManager * AAssetManager_create() {
     return g_AAssetManager;
 }
 
-// Source - https://stackoverflow.com/a/8384
-// Posted by T Percival, modified by community. See post 'Timeline' for change history
-// Retrieved 2026-12-16, License - CC BY-SA 4.0
-
-#include <sys/stat.h>
-#include <sys/types.h>
-
-static off_t fsize(const char *filename) {
-    struct stat st; 
-
-    if (stat(filename, &st) == 0)
-        return st.st_size;
-
-    return -1; 
-}
-
-
 AAsset* AAssetManager_open(AAssetManager* mgr, const char* filename, int mode) {
     std::string realp = std::string("./") + std::string("assets/") + std::string(filename);
 
     auto * a = (aAsset *) malloc(sizeof(aAsset));
     a->filename = (char *) malloc(realp.length() + 1);
     strcpy(a->filename, realp.c_str());
+    a->bytesRead = 0;
 
 #ifdef USE_SCELIBC_IO
     a->f = sceLibcBridge_fopen((const char *)a->filename, "r");
@@ -67,32 +54,52 @@ AAsset* AAssetManager_open(AAssetManager* mgr, const char* filename, int mode) {
         free(a->filename);
         free(a);
         a = nullptr;
+    } else {
+#ifdef USE_SCELIBC_IO
+        sceLibcBridge_fseek(a->f, 0, SEEK_END);
+        a->fileSize = sceLibcBridge_ftell(a->f);
+        sceLibcBridge_fseek(a->f, 0, SEEK_SET);
+#else
+        fseek(a->f, 0, SEEK_END);
+        a->fileSize = ftell(a->f);
+        fseek(a->f, 0, SEEK_SET);
+#endif
+        a->opened = true;
     }
 
-    a->filesize = fsize(a->filename);
-    ALOGD("[AAssetManager] AAssetManager_open(%p, %s, %i): %p", mgr, realp.c_str(), mode, a);
+    //ALOGD("AAssetManager_open<%p>(%p, %s, %i): %p", __builtin_return_address(0), mgr, realp.c_str(), mode, a);
     return (AAsset *) a;
 }
 
 void AAsset_close(AAsset* asset) {
-    //ALOGD("AAsset_close(%p)", asset);
+    //ALOGD("AAsset_close<%p>(%p)", __builtin_return_address(0), asset);
 
     if (asset) {
         auto * a = (aAsset *) asset;
         free(a->filename);
-        fclose(a->f);
-        free(a);
+        if (a->opened) {
+#ifdef USE_SCELIBC_IO
+            sceLibcBridge_fclose(a->f);
+#else
+            fclose(a->f);
+#endif
+        }
+        delete a;
     }
 }
 
 int AAsset_read(AAsset* asset, void* buf, size_t count) {
-    //ALOGD("AAsset_read(%p, %p, %i)", asset, buf, count);
+    //ALOGD("AAsset_read<%p>(%p, %p, %i)", __builtin_return_address(0), asset, buf, count);
 
     if (!asset) {
         return -1;
     }
 
     auto * a = (aAsset *) asset;
+
+    if (!a->opened) {
+        return -1;
+    }
 
 #ifdef USE_SCELIBC_IO
     size_t ret = sceLibcBridge_fread(buf, 1, count, a->f);
@@ -101,12 +108,13 @@ int AAsset_read(AAsset* asset, void* buf, size_t count) {
 #endif
 
     if (ret > 0) {
+        a->bytesRead += ret;
         return (int) ret;
     } else {
 #ifdef USE_SCELIBC_IO
-        if (ret == 0 || sceLibcBridge_feof(a->f)) {
+        if (sceLibcBridge_feof(a->f)) {
 #else
-        if (ret == 0 || feof(a->f)) {
+        if (feof(a->f)) {
 #endif
             return 0;
         } else {
@@ -124,6 +132,10 @@ off_t AAsset_seek(AAsset* asset, off_t offset, int whence) {
 
     auto * a = (aAsset *) asset;
 
+    if (!a->opened) {
+        return -1;
+    }
+
 #ifdef USE_SCELIBC_IO
     auto ret = (off_t) sceLibcBridge_fseek(a->f, offset, whence);
 #else
@@ -133,7 +145,66 @@ off_t AAsset_seek(AAsset* asset, off_t offset, int whence) {
     return ret;
 }
 
-off_t AAsset_getLength(AAsset *asset) {
+off_t AAsset_getRemainingLength(AAsset* asset) {
+    //ALOGD("AAsset_getRemainingLength");
+    if (!asset) {
+        return (off_t) -1;
+    }
+
     auto * a = (aAsset *) asset;
-    return a->filesize;
+
+    if (!a->opened) {
+        return -1;
+    }
+
+    return (off_t)(a->fileSize - a->bytesRead);
+}
+
+off_t AAsset_getLength(AAsset* asset) {
+    //ALOGD("AAsset_getLength");
+    if (!asset) {
+        return (off_t) -1;
+    }
+
+    auto * a = (aAsset *) asset;
+
+    return (off_t)a->fileSize;
+}
+
+AAssetDir* AAssetManager_openDir(AAssetManager* mgr, const char* dirName) {
+    ALOGE("UNIMPLEMENTED: AAssetManager_openDir: %s", dirName);
+    return (AAssetDir *)strdup("dummy");
+}
+
+const char* AAssetDir_getNextFileName(AAssetDir* assetDir) {
+    ALOGE("UNIMPLEMENTED: AAssetDir_getNextFileName: %p", assetDir);
+    return "";
+}
+
+void AAssetDir_close(AAssetDir* assetDir) {
+    ALOGE("UNIMPLEMENTED: AAssetDir_close");
+    free(assetDir);
+}
+
+int AAsset_openFileDescriptor(AAsset* asset, off_t* outStart, off_t* outLength) {
+    if (!asset) {
+        ALOGW("AAsset_openFileDescriptor(%p, %p, %p): asset is null", asset, outStart, outLength);
+        return -1;
+    }
+    auto * a = (aAsset *) asset;
+    if (outStart) *outStart = 0;
+    if (outLength) *outLength = a->fileSize;
+    if (a->opened) {
+        if (a->opened) {
+#ifdef USE_SCELIBC_IO
+            sceLibcBridge_fclose(a->f);
+#else
+            fclose(a->f);
+#endif
+        }
+        a->opened = false;
+    }
+    int ret = open(a->filename, O_RDONLY);
+    //ALOGD("AAsset_openFileDescriptor(%p/\"%s\", %p, %p): ret %i", asset, a->filename, outStart, outLength, ret);
+    return ret;
 }

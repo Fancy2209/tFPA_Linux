@@ -1,4 +1,6 @@
 #include "ALooper.h"
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_thread.h>
 #include <cerrno>
 #include <pthread.h>
 #include <cstdio>

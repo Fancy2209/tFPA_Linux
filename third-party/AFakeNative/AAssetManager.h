@@ -89,6 +89,11 @@ int AAsset_read(AAsset* asset, void* buf, size_t count);
 off_t AAsset_seek(AAsset* asset, off_t offset, int whence);
 
 off_t AAsset_getLength(AAsset *asset);
+off_t AAsset_getRemainingLength(AAsset* asset);
+int AAsset_openFileDescriptor(AAsset* asset, off_t* outStart, off_t* outLength);
+AAssetDir* AAssetManager_openDir(AAssetManager* mgr, const char* dirName);
+const char* AAssetDir_getNextFileName(AAssetDir* assetDir);
+void AAssetDir_close(AAssetDir* assetDir);
 
 #ifdef __cplusplus
 };

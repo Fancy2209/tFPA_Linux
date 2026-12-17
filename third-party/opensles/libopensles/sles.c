@@ -414,7 +414,7 @@ static SLresult checkDataLocator(void *pLocator, DataLocator *pDataLocator)
         break;
 
     default:
-        SL_LOGE("invalid locatorType %lu", locatorType);
+        SL_LOGE("invalid locatorType 0x%lX", (SLuint32)locatorType);
         return SL_RESULT_PARAMETER_INVALID;
     }
 

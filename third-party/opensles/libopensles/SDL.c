@@ -19,6 +19,7 @@
 #include "sles_allinclusive.h"
 
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_init.h>
 
 /** \brief Called by SDL to fill the next audio output buffer */
 
@@ -60,6 +61,7 @@ static void SDLCALL SDL_callback(void *context, Uint8 *stream, int len)
 SDL_AudioStream *stream;
 void SDL_open(IEngine *thisEngine)
 {
+    SDL_InitSubSystem(SDL_INIT_AUDIO);
     SDL_AudioSpec fmt;
     fmt.freq = &_opensles_user_freq!=NULL?_opensles_user_freq:44100;
     fmt.format = SDL_AUDIO_S16;

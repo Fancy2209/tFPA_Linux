@@ -75,6 +75,7 @@ set(SOURCES
     src/config.c
     src/error.c
     src/imports.c
+    src/opengl.cpp
     src/so_util.c
     src/util.c
     src/java.c

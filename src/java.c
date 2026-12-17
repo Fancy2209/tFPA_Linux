@@ -71,9 +71,9 @@ NameToMethodID nameToMethodId[] = {
 };
 
 MethodsBoolean methodsBoolean[] = {
-	{ 103, jniZRet0 }, // getShowSignIn
+	{ 103, jniZRet1 }, // getShowSignIn
 
-	{ 104, jniZRet0 }, // isPremiumUnlocked
+	{ 104, jniZRet1 }, // isPremiumUnlocked
 	{ 105, jniZRet0 }, // isWorld1Unlocked
 	{ 106, jniZRet0 }, // isWorld2Unlocked
 	{ 107, jniZRet0 }, // isWardrobeUnlocked

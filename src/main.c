@@ -8,6 +8,9 @@
  */
 
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_init.h>
+#include <SDL3/SDL_video.h>
 #include <fcntl.h>
 #include <linux/fb.h>
 #include <stdlib.h>
@@ -22,6 +25,7 @@
 #include "so_util.h"
 #include "util.h"
 #include <AFakeNative/AFakeNative.h>
+#include <FalsoJNI/FalsoJNI.h>
 #include "glad/gles1.h"
 
 static void *heap_so_base = NULL;
@@ -49,24 +53,9 @@ SDL_GLContext sdl_glcontext;
 int main(void) {
     //debugPrintf("Max Payne for ARM64 Linux\n");
     
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 1);
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
 
-        sdl_window = SDL_CreateWindow("The Fancy Pants Adventures", 1280, 720, SDL_WINDOW_OPENGL);
-        sdl_glcontext = SDL_GL_CreateContext(sdl_window);
 
-        if(!SDL_GL_MakeCurrent(sdl_window, sdl_glcontext)) {
-                fprintf(stderr, "SDL_GL_MakeCurrent FAILED %s!!\n", SDL_GetError());
-                abort();
-        }
-
-        SDL_SyncWindow(sdl_window);
-
-        if(gladLoadGLES1(SDL_GL_GetProcAddress) == 0) {
-                fprintf(stderr, "GLAD FAILED!!\n");
-                abort();
-        }
+    
     // Initialize heap for ARM64 Linux
     init_heap();
 
@@ -128,6 +117,18 @@ int main(void) {
     int (*ANativeActivity_onCreate)(ANativeActivity *activity, void *savedState,
 									size_t savedStateSize) = (void *) so_find_addr_rx("ANativeActivity_onCreate");
 
+    sdl_window = SDL_CreateWindow("The Fancy Pants Adventures", 1280, 720, SDL_WINDOW_OPENGL);
+    sdl_glcontext = SDL_GL_CreateContext(sdl_window);
+    SDL_GL_MakeCurrent(sdl_window, sdl_glcontext);
+
+    if(gladLoadGLES1(SDL_GL_GetProcAddress) == 0) {
+            fprintf(stderr, "GLAD FAILED!!\n");
+            abort();
+    }
+
+    SDL_GL_MakeCurrent(sdl_window, NULL);
+
+    jni_init();
 	ANativeActivity *activity = ANativeActivity_create();
 	printf("Created NativeActivity object\n");
 
@@ -151,21 +152,9 @@ int main(void) {
 	activity->callbacks->onWindowFocusChanged(activity, 1);
 	printf("onWindowFocusChanged() passed\n");
 
-    SDL_Event e;
-    bool shouldClose = false;
-    while(!shouldClose) {
-        while(SDL_PollEvent(&e)) {
-            case SDL_EVENT_QUIT:
-                activity->callbacks->onStop(activity); 
-                break;
-            case SDL_EVENT_WINDOW_RESIZED:
-                activity->callbacks->onNativeWindowResized(activity, aNativeWindow); 
-                break;
-            
-        }
+    while(true) {
+        SDL_PumpEvents();
     }
-
-    SDL_Quit();
-
+    
     return 0;
 }
